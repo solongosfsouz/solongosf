@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solongo SF — Cambridge International School</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; outline: none !important; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow-x: hidden; background: rgb(2,2,3); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { overflow-y: auto; color: #fff; }
+
+  /* ===== BG CANVAS ===== */
+  #bg-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ===== HERO WRAPPER ===== */
+  .hero-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 600px;
+    overflow: hidden;
+  }
+
+  /* ===== FADES ===== */
+  .hero-fade {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 55%;
+    background: linear-gradient(to top, rgb(2,2,3) 0%, rgb(2,2,3) 8%, transparent 100%);
+    z-index: 5;
+    pointer-events: none !important;
+  }
+  .hero-fade-top {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 20%;
+    background: linear-gradient(to bottom, rgb(2,2,3) 0%, rgb(2,2,3) 5%, transparent 100%);
+    z-index: 5;
+    pointer-events: none !important;
+  }
+
+  /* ===== HERO OVERLAY ===== */
+  #hero-overlay {
+    position: relative;
+    width: 100%; height: 100%;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== NAV ===== */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 48px;
+    pointer-events: auto;
+    transition: background 0.4s ease, backdrop-filter 0.4s ease;
+  }
+  .nav.scrolled {
+    background: rgba(2,2,3,0.85);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; }
+  .nav-brand-shield {
+    width: 32px; height: 32px;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 16px; color: rgba(255,255,255,0.7); line-height: 1;
+  }
+  .nav-brand-text { font-size: 15px; font-weight: 600; color: #fff; letter-spacing: 1px; }
+  .nav-brand-text span { font-weight: 400; color: rgba(255,255,255,0.45); margin-left: 2px; }
+  .nav-links { display: flex; align-items: center; gap: 32px; }
+  .nav-links a {
+    font-size: 13px; font-weight: 400; color: rgba(255,255,255,0.5);
+    text-decoration: none; letter-spacing: 0.3px; transition: color 0.2s ease;
+  }
+  .nav-links a:hover { color: rgba(255,255,255,0.9); }
+  .nav-cta {
+    font-size: 13px; font-weight: 500; color: #000 !important;
+    background: #fff; padding: 10px 24px; border-radius: 100px;
+    text-decoration: none; letter-spacing: 0.3px; transition: opacity 0.25s ease;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .nav-cta:hover { opacity: 0.85; color: #000 !important; }
+  .nav-hamburger {
+    display: none; flex-direction: column; justify-content: center; gap: 5px;
+    width: 32px; height: 32px; background: none; border: none;
+    cursor: pointer; padding: 4px; pointer-events: auto; z-index: 100;
+  }
+  .nav-hamburger span {
+    display: block; width: 100%; height: 1.5px;
+    background: rgba(255,255,255,0.8);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+  .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+  .mobile-menu {
+    display: none; position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%; background: rgba(2,2,3,0.95);
+    z-index: 50; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  }
+  .mobile-menu.open { opacity: 1; pointer-events: auto; }
+  .mobile-menu a {
+    font-size: 24px; font-weight: 300; color: rgba(255,255,255,0.6);
+    text-decoration: none; padding: 14px 0; transition: color 0.2s ease;
+  }
+  .mobile-menu a:hover { color: rgba(255,255,255,0.95); }
+  .mobile-menu .mobile-cta {
+    margin-top: 24px; font-size: 14px; font-weight: 500;
+    color: #000; background: #fff; padding: 14px 36px; border-radius: 100px;
+  }
+
+  /* ===== HERO CONTENT ===== */
+  .hero-content {
+    flex: 1; display: flex; flex-direction: column;
+    justify-content: flex-end; padding: 0 48px 48px; pointer-events: none;
+  }
+  .cambridge-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 100px; margin-bottom: 28px; width: fit-content;
+  }
+  .cambridge-badge-dot {
+    width: 6px; height: 6px; background: #4ecb71; border-radius: 50%;
+    animation: statusPulse 2s ease-in-out infinite;
+  }
+  @keyframes statusPulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 4px rgba(78,203,113,0.4); }
+    50% { opacity: 0.5; box-shadow: 0 0 2px rgba(78,203,113,0.1); }
+  }
+  .cambridge-badge-text {
+    font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.45);
+    letter-spacing: 1.5px; text-transform: uppercase;
+  }
+  .hero-h1 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: clamp(48px, 10vw, 140px); font-weight: 400; color: #fff;
+    line-height: 0.95; letter-spacing: -3px; margin-bottom: 28px; width: 100%;
+  }
+  .hero-h1 .thin { color: rgba(255,255,255,0.3); }
+  .hero-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+  .hero-sub {
+    font-size: 14px; font-weight: 300; color: rgba(255,255,255,0.4);
+    line-height: 1.8; max-width: 560px;
+  }
+  .hero-actions {
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0; pointer-events: auto;
+  }
+  .btn-primary {
+    position: relative; display: inline-flex; align-items: center; gap: 10px;
+    padding: 13px 28px; background: transparent; color: #000;
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500;
+    border: 1px solid #fff; border-radius: 100px; cursor: pointer;
+    letter-spacing: 0.2px; white-space: nowrap; overflow: hidden;
+    isolation: isolate; text-decoration: none;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; inset: 0; background: #fff;
+    border-radius: inherit; transform: scaleX(1); transform-origin: left center;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1); z-index: -1;
+  }
+  .btn-primary:hover::before { transform: scaleX(0); transform-origin: right center; }
+  .btn-primary:hover { color: #fff; }
+  .btn-primary svg { width: 13px; height: 13px; }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 10px; padding: 13px 28px;
+    background: transparent; color: rgba(255,255,255,0.55);
+    font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 400;
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 100px;
+    cursor: pointer; letter-spacing: 0.2px; white-space: nowrap;
+    transition: border-color 0.25s ease, color 0.25s ease; text-decoration: none;
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.45); color: rgba(255,255,255,0.9); }
+
+  /* BOTTOM STATS */
+  .hero-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 48px; pointer-events: none;
+  }
+  .hero-stats { display: flex; gap: 48px; }
+  .hero-stat { display: flex; flex-direction: column; gap: 4px; }
+  .hero-stat-val { font-size: 18px; font-weight: 600; color: rgba(255,255,255,0.85); letter-spacing: -0.5px; }
+  .hero-stat-label { font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.3); letter-spacing: 0.5px; text-transform: uppercase; }
+  .hero-scroll {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.3);
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+
+  /* ===== SECTIONS ===== */
+  .section { position: relative; z-index: 10; background: rgb(2,2,3); }
+  .section-inner { max-width: 1280px; margin: 0 auto; width: 100%; }
+  .section-label {
+    font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.25);
+    letter-spacing: 3px; text-transform: uppercase; margin-bottom: 24px;
+  }
+  .section-heading {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: clamp(36px, 5.5vw, 72px); font-weight: 400; color: #fff;
+    line-height: 1.05; letter-spacing: -1.5px; max-width: 750px; margin-bottom: 80px;
+  }
+  .section-heading .thin { color: rgba(255,255,255,0.3); }
+
+  /* ABOUT */
+  .section-about { padding: 160px 48px 120px; }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  .about-text { font-size: 15px; font-weight: 300; color: rgba(255,255,255,0.4); line-height: 1.9; }
+  .about-text p { margin-bottom: 20px; }
+  .about-highlights { display: flex; flex-direction: column; gap: 24px; }
+  .highlight-card {
+    padding: 28px 32px; border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; background: rgba(255,255,255,0.015);
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+  .highlight-card:hover { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.1); }
+  .highlight-icon {
+    width: 36px; height: 36px; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
+  }
+  .highlight-icon svg { width: 16px; height: 16px; stroke: rgba(255,255,255,0.45); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .highlight-title { font-size: 15px; font-weight: 500; color: rgba(255,255,255,0.85); margin-bottom: 6px; }
+  .highlight-desc { font-size: 13px; font-weight: 300; color: rgba(255,255,255,0.35); line-height: 1.7; }
+
+  /* PROGRAMMES */
+  .section-programmes { padding: 120px 48px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .programmes-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.06);
+  }
+  .programme-card {
+    background: rgb(2,2,3); padding: 48px 40px;
+    display: flex; flex-direction: column; gap: 14px; transition: background 0.3s ease;
+  }
+  .programme-card:hover { background: rgba(255,255,255,0.02); }
+  .programme-level { font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.25); letter-spacing: 2px; text-transform: uppercase; }
+  .programme-title { font-family: 'Instrument Serif', Georgia, serif; font-size: 24px; font-weight: 400; color: rgba(255,255,255,0.9); letter-spacing: -0.5px; }
+  .programme-ages { font-size: 13px; font-weight: 400; color: rgba(255,255,255,0.45); }
+  .programme-desc { font-size: 13px; font-weight: 300; color: rgba(255,255,255,0.3); line-height: 1.7; }
+  .programme-subjects { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .programme-tag { font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.35); padding: 5px 12px; border: 1px solid rgba(255,255,255,0.08); border-radius: 100px; }
+
+  /* NUMBERS */
+  .section-numbers { padding: 120px 48px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .numbers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px; margin-top: 80px; }
+  .number-card { display: flex; flex-direction: column; gap: 8px; }
+  .number-val {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: clamp(48px, 6vw, 80px); font-weight: 400; color: #fff;
+    letter-spacing: -2px; line-height: 1;
+  }
+  .number-divider { width: 32px; height: 1px; background: rgba(255,255,255,0.1); margin: 8px 0; }
+  .number-label { font-size: 13px; font-weight: 300; color: rgba(255,255,255,0.35); line-height: 1.5; }
+
+  /* CONTACT */
+  .section-contact { padding: 120px 48px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 60px; }
+  .contact-info { display: flex; flex-direction: column; gap: 40px; }
+  .contact-block { display: flex; flex-direction: column; gap: 8px; }
+  .contact-block-label { font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.25); letter-spacing: 2px; text-transform: uppercase; }
+  .contact-block-val { font-size: 15px; font-weight: 300; color: rgba(255,255,255,0.6); line-height: 1.7; }
+  .contact-block-val a { color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+  .contact-block-val a:hover { color: rgba(255,255,255,0.9); }
+  .contact-socials { display: flex; gap: 12px; margin-top: 4px; }
+  .social-link {
+    width: 36px; height: 36px; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .social-link:hover { border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.04); }
+  .social-link svg { width: 14px; height: 14px; fill: rgba(255,255,255,0.4); }
+  .contact-form { display: flex; flex-direction: column; gap: 20px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.3); letter-spacing: 1px; text-transform: uppercase; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 12px 16px; background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
+    color: rgba(255,255,255,0.8); font-family: 'Inter', sans-serif;
+    font-size: 14px; font-weight: 300; transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .form-input::placeholder, .form-textarea::placeholder { color: rgba(255,255,255,0.2); }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); }
+  .form-select {
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='rgba(255,255,255,0.3)' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; cursor: pointer;
+  }
+  .form-select option { background: rgb(15,15,20); color: #fff; }
+  .form-textarea { min-height: 120px; resize: vertical; }
+  .form-submit { align-self: flex-start; margin-top: 8px; }
+  .form-success {
+    display: none; padding: 16px 20px; background: rgba(78,203,113,0.08);
+    border: 1px solid rgba(78,203,113,0.15); border-radius: 8px;
+    font-size: 13px; font-weight: 400; color: rgba(78,203,113,0.8);
+  }
+
+  /* MAP */
+  .section-map { position: relative; z-index: 10; background: rgb(2,2,3); border-top: 1px solid rgba(255,255,255,0.06); }
+  .map-container { width: 100%; height: 400px; filter: grayscale(1) brightness(0.4) contrast(1.1); transition: filter 0.5s ease; }
+  .map-container:hover { filter: grayscale(0.5) brightness(0.5) contrast(1.05); }
+  .map-container iframe { width: 100%; height: 100%; border: none; }
+
+  /* CTA */
+  .section-cta {
+    padding: 160px 48px; display: flex; flex-direction: column;
+    align-items: center; text-align: center; border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .cta-heading {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: clamp(40px, 6vw, 88px); font-weight: 400; color: #fff;
+    line-height: 1.05; letter-spacing: -2px; max-width: 800px; margin-bottom: 24px;
+  }
+  .cta-heading .thin { color: rgba(255,255,255,0.3); }
+  .cta-sub { font-size: 14px; font-weight: 300; color: rgba(255,255,255,0.35); line-height: 1.7; max-width: 520px; margin-bottom: 48px; }
+  .cta-actions { display: flex; align-items: center; gap: 16px; }
+
+  /* FOOTER */
+  .footer { position: relative; z-index: 10; background: rgb(2,2,3); border-top: 1px solid rgba(255,255,255,0.06); padding: 48px; }
+  .footer-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+  .footer-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; }
+  .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .footer-logo-shield {
+    width: 28px; height: 28px; border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 5px; display: flex; align-items: center; justify-content: center;
+    font-family: 'Instrument Serif', Georgia, serif; font-size: 14px; color: rgba(255,255,255,0.5);
+  }
+  .footer-logo-text { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.5); letter-spacing: 1px; }
+  .footer-tagline { font-size: 12px; font-weight: 300; color: rgba(255,255,255,0.2); max-width: 300px; line-height: 1.6; }
+  .footer-links-grid { display: flex; gap: 64px; }
+  .footer-col-title { font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.25); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+  .footer-col a { display: block; font-size: 13px; font-weight: 300; color: rgba(255,255,255,0.35); text-decoration: none; padding: 4px 0; transition: color 0.2s; }
+  .footer-col a:hover { color: rgba(255,255,255,0.7); }
+  .footer-divider { height: 1px; background: rgba(255,255,255,0.06); }
+  .footer-bottom { display: flex; align-items: center; justify-content: space-between; }
+  .footer-copy { font-size: 11px; color: rgba(255,255,255,0.2); }
+  .footer-cambridge { font-size: 11px; color: rgba(255,255,255,0.2); display: flex; align-items: center; gap: 6px; }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s cubic-bezier(0.25,0.1,0.25,1), transform 0.8s cubic-bezier(0.25,0.1,0.25,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.35s; }
+  .reveal-delay-5 { transition-delay: 0.4s; }
+
+  /* ENTRANCE ANIM */
+  #bg-canvas { opacity: 0; transition: opacity 2.5s cubic-bezier(0.25,0.1,0.25,1) 0.8s; }
+  #bg-canvas.visible { opacity: 1; }
+  .nav-brand, .nav-links a, .nav-links .nav-cta, .nav-hamburger {
+    opacity: 0; transform: translateY(-12px);
+    transition: opacity 0.6s cubic-bezier(0.25,0.1,0.25,1), transform 0.6s cubic-bezier(0.25,0.1,0.25,1);
+  }
+  .nav-brand.anim-in, .nav-links a.anim-in, .nav-links .nav-cta.anim-in, .nav-hamburger.anim-in { opacity: 1; transform: translateY(0); }
+  .nav-brand { transition-delay: 0.3s; }
+  .nav-links a:nth-child(1) { transition-delay: 0.4s; }
+  .nav-links a:nth-child(2) { transition-delay: 0.48s; }
+  .nav-links a:nth-child(3) { transition-delay: 0.56s; }
+  .nav-links a:nth-child(4) { transition-delay: 0.64s; }
+  .nav-links .nav-cta { transition-delay: 0.8s; }
+  .nav-hamburger { transition-delay: 0.4s; }
+  .cambridge-badge { opacity: 0; transition: opacity 0.7s cubic-bezier(0.25,0.1,0.25,1) 0.5s; }
+  .cambridge-badge.anim-in { opacity: 1; }
+  .hero-h1 { opacity: 0; transition: opacity 0.9s cubic-bezier(0.25,0.1,0.25,1) 0.6s; }
+  .hero-h1.anim-in { opacity: 1; }
+  .hero-sub { opacity: 0; transition: opacity 0.7s cubic-bezier(0.25,0.1,0.25,1) 0.9s; }
+  .hero-sub.anim-in { opacity: 1; }
+  .hero-actions { opacity: 0; transition: opacity 0.7s cubic-bezier(0.25,0.1,0.25,1) 1.05s; }
+  .hero-actions.anim-in { opacity: 1; }
+  .hero-stat { opacity: 0; transition: opacity 0.6s cubic-bezier(0.25,0.1,0.25,1); }
+  .hero-stat:nth-child(1) { transition-delay: 1.2s; }
+  .hero-stat:nth-child(2) { transition-delay: 1.32s; }
+  .hero-stat:nth-child(3) { transition-delay: 1.44s; }
+  .hero-stat.anim-in { opacity: 1; }
+  .hero-scroll { opacity: 0; transition: opacity 0.6s cubic-bezier(0.25,0.1,0.25,1) 1.5s; }
+  .hero-scroll.anim-in { opacity: 1; }
+  .hero-fade, .hero-fade-top { opacity: 0; transition: opacity 2s cubic-bezier(0.25,0.1,0.25,1) 1.0s; }
+  .hero-fade.anim-in, .hero-fade-top.anim-in { opacity: 1; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .nav-hamburger { display: flex; }
+    .mobile-menu { display: flex; }
+    .hero-content { padding: 0 24px 32px; }
+    .hero-h1 { font-size: clamp(40px, 12vw, 64px); letter-spacing: -1px; margin-bottom: 20px; }
+    .hero-row { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .hero-sub { font-size: 12px; max-width: 100%; }
+    .hero-bottom { padding: 16px 24px; }
+    .hero-stats { gap: 24px; }
+    .hero-stat-val { font-size: 14px; }
+    .hero-stat-label { font-size: 9px; }
+    .hero-scroll { display: none; }
+    .btn-primary, .btn-secondary { font-size: 12px; padding: 11px 22px; }
+    .section-about { padding: 80px 24px 60px; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .section-programmes { padding: 80px 24px; }
+    .programmes-grid { grid-template-columns: 1fr; }
+    .programme-card { padding: 32px 24px; }
+    .section-numbers { padding: 80px 24px; }
+    .numbers-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+    .section-contact { padding: 80px 24px; }
+    .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+    .form-row { grid-template-columns: 1fr; }
+    .map-container { height: 280px; }
+    .section-cta { padding: 80px 24px; }
+    .cta-actions { flex-direction: column; }
+    .footer { padding: 32px 24px; }
+    .footer-top { flex-direction: column; gap: 32px; }
+    .footer-links-grid { gap: 32px; flex-wrap: wrap; }
+    .footer-bottom { flex-direction: column; gap: 12px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- WEBGL BG CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- HERO -->
+<div class="hero-wrapper">
+  <div class="hero-fade"></div>
+  <div class="hero-fade-top"></div>
+  <div id="hero-overlay">
+    <nav class="nav">
+      <div class="nav-brand">
+		<img src="images.png" alt="Trulli" width="200" height="50">
+                <span class="nav-brand-text">SOLONGO <span>SF</span></span>
+      </div>
+      <div class="nav-links">
+        <a href="#about">Тухай</a>
+        <a href="#programmes">Хөтөлбөрүүд</a>
+        <a href="#numbers">Ашиг тус</a>
+        <a href="#contact">Холбоо</a>
+        <a href="#contact" class="nav-cta">Бүртгүүлэх</a>
+      </div>
+      <button class="nav-hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </nav>
+    <div class="mobile-menu" id="mobile-menu">
+      <a href="#about" class="mobile-link">About</a>
+      <a href="#programmes" class="mobile-link">Programmes</a>
+      <a href="#numbers" class="mobile-link">Achievements</a>
+      <a href="#contact" class="mobile-link">Contact</a>
+      <a href="#contact" class="mobile-cta">Enquire Now</a>
+    </div>
+    <div class="hero-content">
+      <div class="cambridge-badge">
+        <div class="cambridge-badge-dot"></div>
+        <span class="cambridge-badge-text">Cambridge International School</span>
+      </div>
+      <h1 class="hero-h1">Where futures<br><span class="thin">begin to unfold.</span></h1>
+      <div class="hero-row">
+        <p class="hero-sub">Solongo SF сургууль нь Cambridge-ын хөтөлбөртэй цөөн хэдэн сургуулийн нэг бөгөөд сургалтын чанар, орчин сайтай.</p>
+        <div class="hero-actions">
+          <a href="#contact" class="btn-primary">Бүртгүүлэх <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <a href="#programmes" class="btn-secondary">Хөтөлбөр сонирхох</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-bottom">
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="hero-stat-val">500+</span><span class="hero-stat-label">Сурагчид</span></div>
+        <div class="hero-stat"><span class="hero-stat-val">98%</span><span class="hero-stat-label">Их сургуульд тэнцэх хувь</span></div>
+        <div class="hero-stat"><span class="hero-stat-val">40+</span><span class="hero-stat-label">Улс үндэстнүүд</span></div>
+      </div>
+      <div class="hero-scroll">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="opacity:0.35;"><path d="M6.5 1v11M2 8l4.5 4.5L11 8" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Scroll to explore</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="section section-about" id="about">
+  <div class="section-inner">
+    <div class="section-label reveal">About Solongo SF</div>
+    <h2 class="section-heading reveal reveal-delay-1">Cambridge шилдэг чанар, <span class="thin"></span></h2>
+    <div class="about-grid">
+      <div class="about-text reveal reveal-delay-2">
+        <p>Солонго Эс Эф нь Кембрижийн Үнэлгээний Олон Улсын Боловсролын бүрэн замыг санал болгодог бие даасан олон улсын сургууль бөгөөд бага ангиас эхлээд А түвшин хүртэлх бүх шатны боловсролыг санал болгодог. Бид хүүхэд бүр хатуу чанд, дэлхий даяар хүлээн зөвшөөрөгдсөн, гүн гүнзгий хүнлэг боловсрол эзэмших ёстой гэж үздэг.</p>
+        <p>Улаанбаатарын төвд байрлах манай кампус нь 40 гаруй орны оюутнуудыг нэгтгэж, соёлын олон янз байдал нь эрдэм шинжилгээний хүсэл эрмэлзэлтэй хосолсон эрч хүчтэй нийгэмлэгийг бий болгодог. Ангийн хэмжээ бага байх нь оюутан бүрийг харж, дэмжиж, сорилт бэрхшээлийг даван туулах боломжийг олгодог.</p>
+        <p>Кембрижийн олон улсын сургуулийн хувьд манай сургалтын хөтөлбөр нь өөртөө итгэлтэй, хариуцлагатай, эргэцүүлэн бодох чадвартай, шинийг санаачлагч, идэвхтэй суралцагчдыг хөгжүүлэх, шилдэг их сургуулиуд болон бусад улс орнуудад амжилтанд хүрэхэд бэлэн болгоход чиглэгддэг.</p>
+      </div>
+      <div class="about-highlights">
+        <div class="highlight-card reveal reveal-delay-3">
+          <div class="highlight-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+          <div class="highlight-title">Кембрижийн магадлан итгэмжлэгдсэн</div>
+          <div class="highlight-desc">Кэмбрижийн Үнэлгээний Олон Улсын Боловсрол (CAIE)-аас бүрэн магадлан итгэмжлэгдсэн бөгөөд дэлхий даяар хүлээн зөвшөөрөгдсөн мэргэшлийг олгодог.</div>
+        </div>
+        <div class="highlight-card reveal reveal-delay-4">
+          <div class="highlight-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+          <div class="highlight-title">Дэлхийн нийгэмлэг</div>
+          <div class="highlight-desc">40 гаруй үндэстний оюутнууд хамтдаа суралцаж, соёл хоорондын ойлголцол, насан туршийн дэлхийн холбоог бий болгодог.</div>
+        </div>
+        <div class="highlight-card reveal reveal-delay-5">
+          <div class="highlight-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <div class="highlight-title">Батлагдсан үр дүн</div>
+          <div class="highlight-desc">Төгсөгчид их сургуулиудад элсэн суралцдаг бөгөөд их сургуульд элсэх түвшин 98% байна.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMMES -->
+<section class="section section-programmes" id="programmes">
+  <div class="section-inner">
+    <div class="section-label reveal">Кембрижийн хөтөлбөрүүд</div>
+    <h2 class="section-heading reveal reveal-delay-1">5-аас 18 хүртэлх <span class="thin">бүрэн зам буюу хөтөлбөр</span></h2>
+    <div class="programmes-grid">
+      <div class="programme-card reveal reveal-delay-2">
+        <div class="programme-level">Кембрижийн анхан шат</div>
+        <div class="programme-title">Байгуулагдсан жилүүд</div>
+        <div class="programme-ages">5-11 насныхан</div>
+        <div class="programme-desc">Судалгаанд суурилсан сургалт, бүтээлч эрэл хайгуулаар дамжуулан англи хэл, математик, шинжлэх ухааны бат бөх суурийг бий болгох.</div>
+        <div class="programme-subjects"><span class="programme-tag">English</span><span class="programme-tag">Mathematics</span><span class="programme-tag">Science</span><span class="programme-tag">Global Perspectives</span></div>
+      </div>
+      <div class="programme-card reveal reveal-delay-3">
+        <div class="programme-level">Кембрижийн бага дунд сургууль</div>
+        <div class="programme-title">Дунд жилүүд</div>
+        <div class="programme-ages">11-14 насныхан</div>
+        <div class="programme-desc">Кембрижийн шалгалтын цэгийн үнэлгээгээр салбар бүрийн мэдлэгийг өргөжүүлж, оюутнуудыг IGCSE шалгалтын хатуу чанд байдалд бэлтгэх.</div>
+        <div class="programme-subjects"><span class="programme-tag">Checkpoint Exams</span><span class="programme-tag">Humanities</span><span class="programme-tag">ICT</span><span class="programme-tag">Languages</span></div>
+      </div>
+      <div class="programme-card reveal reveal-delay-4">
+        <div class="programme-level">IGCSE & A Levels</div>
+        <div class="programme-title">Ахлах ангиуд</div>
+        <div class="programme-ages">14-18 насныхан</div>
+        <div class="programme-desc">Дэлхийн шилдэг их сургуулиудад нэвтрэх үүд хаалгыг нээж буй 30 гаруй хичээлээр олон улсад хүлээн зөвшөөрөгдсөн IGCSE болон A түвшний мэргэшлүүд.</div>
+        <div class="programme-subjects"><span class="programme-tag">IGCSE</span><span class="programme-tag">AS Level</span><span class="programme-tag">A Level</span><span class="programme-tag">30+ Subjects</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section class="section section-numbers" id="numbers">
+  <div class="section-inner">
+    <div class="section-label reveal">Тоо баримт</div>
+    <h2 class="section-heading reveal reveal-delay-1">Амжилт нь өөрөө <span class="thin">ярьдаг </span></h2>
+    <div class="numbers-grid">
+      <div class="number-card reveal reveal-delay-2"><div class="number-val" data-count="500" data-suffix="+">0</div><div class="number-divider"></div><div class="number-label">Хөтөлбөрт хамрагдсан<br>сурагчдын тоо</div></div>
+      <div class="number-card reveal reveal-delay-3"><div class="number-val" data-count="98" data-suffix="%">0</div><div class="number-divider"></div><div class="number-label">Их сургуульд<br>тэнцэх магадлал</div></div>
+      <div class="number-card reveal reveal-delay-4"><div class="number-val" data-count="40" data-suffix="+">0</div><div class="number-divider"></div><div class="number-label">Үндэстнүүд<br></div></div>
+      <div class="number-card reveal reveal-delay-5"><div class="number-val" data-count="15" data-suffix=":1">0</div><div class="number-divider"></div><div class="number-label">Сурагч болон багш<br>ratio</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section section-contact" id="contact">
+  <div class="section-inner">
+    <div class="section-label reveal">Солонго Эс Эф СӨҮЗ</div>
+    <h2 class="section-heading reveal reveal-delay-1">Өөрийн хүүхдийг одооноос <span class="thin">нээж эхэл</span></h2>
+    <div class="contact-grid">
+      <div class="contact-info reveal reveal-delay-2">
+        <div class="contact-block">
+          <div class="contact-block-label">Сургууль хаяг</div>
+          <div class="contact-block-val">Solongo SF International School<br>Нүхтийн ам, Шүншиг 2<br></div>
+        </div>
+        <div class="contact-block">
+          <div class="contact-block-label">Admissions Office</div>
+          <div class="contact-block-val"><a href="mailto:solongosf.edu.mn">solongosf.edu.mn</a><br><a href="tel:+14155550123">95246947</a></div>
+        </div>
+        <div class="contact-block">
+          <div class="contact-block-label">Office Hours</div>
+          <div class="contact-block-val">Monday – Friday: 8:00 AM – 5:00 PM<br>Saturday: 9:00 AM – 1:00 PM (Tours only)</div>
+        </div>
+        <div class="contact-block">
+          <div class="contact-block-label">Follow Us</div>
+          <div class="contact-socials">
+            <a href="#" class="social-link" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+            <a href="#" class="social-link" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="rgba(255,255,255,0.4)"/></svg></a>
+            <a href="#" class="social-link" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></a>
+            <a href="#" class="social-link" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19.1c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.35 29 29 0 0 0-.46-5.33zM9.75 15.02V8.48l5.75 3.27-5.75 3.27z"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <form class="contact-form reveal reveal-delay-3" id="enquiry-form">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Эцэг эх /Асран хамгаалагчийн нэр</label><input type="text" class="form-input" placeholder="Бүтэн нэр" required></div>
+          <div class="form-group"><label class="form-label">Имейл хаяг</label><input type="email" class="form-input" placeholder="your@email.com" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Утасны дугаар</label><input type="tel" class="form-input" placeholder="+1 (976) 0000-0000"></div>
+          <div class="form-group"><label class="form-label">Сонирхож буй хөтөлбөр</label><select class="form-select"><option value="">Хөтөлбөр сонгох</option><option value="primary">Cambridge Primary (5–11)</option><option value="lower">Cambridge Lower Secondary (11–14)</option><option value="igcse">IGCSE (14–16)</option><option value="alevel">A Levels (16–18)</option></select></div>
+        </div>
+        <div class="form-group full"><label class="form-label">Сурагчын нэр бас нас</label><input type="text" class="form-input" placeholder="e.g. Undram, нас 16"></div>
+        <div class="form-group full"><label class="form-label">Мессеж</label><textarea class="form-textarea" placeholder="Хүүхдийнхээ талаар болон юу хайж байгаагаа бидэнд хэлээрэй..."></textarea></div>
+        <div class="form-submit"><button type="илгээх" class="btn-primary">Мэдэгдлээ явуулах <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></div>
+        <div class="form-success" id="form-success">✓ Элсэлтийн асуулгын бөглөсөнд баярлалаа! Манай элсэлтийн баг 24 цагийн дотор тантай холбогдох болно.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<div class="section-map">
+  <div class="map-container">
+    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d6845.585250887421!2d106.82953849865328!3d47.86639902539585!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x5d9693f6095a8565%3A0x32a13e6dfb33ac5e!2sSolongo%20SF!5e1!3m2!1sen!2smn!4v1776458956133!5m2!1sen!2smn" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="section section-cta">
+  <div class="section-inner" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+    <div class="section-label reveal">Элсэлт нээлттэй</div>
+    <h2 class="cta-heading reveal reveal-delay-1">Бүхий л шилдэг ирээдүй <span class="thin">эндээс эхлэнэ</span></h2>
+    <p class="cta-sub reveal reveal-delay-2">2025-2026 оны хичээлийн жилийн элсэлтийн бүртгэл нээлттэй байна. Кампустай танилцах аялал төлөвлөх эсвэл өнөөдөр манай элсэлтийн багтай ярилцаарай.</p>
+    <div class="cta-actions reveal reveal-delay-3">
+      <a href="#contact" class="btn-primary">Цаг товлох <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      <a href="#programmes" class="btn-secondary">Хөтөлбөрөөр аялах</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-logo"><div class="footer-logo-shield">S</div><span class="footer-logo-text">SOLONGO SF</span></div>
+        <div class="footer-tagline">Cambridge International School in the heart of Ulaanbaatar. Preparing global citizens since 2015.</div>
+      </div>
+      <div class="footer-links-grid">
+        <div class="footer-col"><div class="footer-col-title">School</div><a href="#about">About Us</a><a href="#programmes">Programmes</a><a href="#">Campus Life</a><a href="#">Faculty</a></div>
+        <div class="footer-col"><div class="footer-col-title">Admissions</div><a href="#contact">Apply Now</a><a href="#">Tuition & Fees</a><a href="#">Scholarships</a><a href="#">FAQs</a></div>
+        <div class="footer-col"><div class="footer-col-title">Community</div><a href="#">Parent Portal</a><a href="#">Alumni Network</a><a href="#">Events</a><a href="#">News & Blog</a></div>
+      </div>
+    </div>
+    <div class="footer-divider"></div>
+    <div class="footer-bottom">
+      <div class="footer-copy">&copy; 2025 Solongo SF International School. All rights reserved.</div>
+      <div class="footer-cambridge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Cambridge Assessment International Education
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ============ WEBGL DOT-MATRIX RAYMARCHING BACKGROUND ============
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+  if (!gl) return;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio, 1.5);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+  }
+  resize();
+
+  // Compile shader helper
+  function compileShader(src, type) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(s));
+      gl.deleteShader(s);
+      return null;
+    }
+    return s;
+  }
+  function createProgram(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, vs);
+    gl.attachShader(p, fs);
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      console.error(gl.getProgramInfoLog(p));
+      return null;
+    }
+    return p;
+  }
+
+  // Fullscreen quad
+  const quadVerts = new Float32Array([-1,-1, 1,-1, -1,1, 1,1]);
+  const quadBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, quadVerts, gl.STATIC_DRAW);
+
+  // ---- PASS 1: Raymarching to framebuffer ----
+  const raymarchVS = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main() {
+      vUv = aPos * 0.5 + 0.5;
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+  const raymarchFS = `
+    precision highp float;
+    #define STEPS 56
+    uniform float uTime;
+    uniform vec2 uRes;
+    uniform vec3 uMouse;
+    uniform float uMouseR;
+    varying vec2 vUv;
+
+    float smin(float a, float b, float k) {
+      float h = clamp(0.5 + 0.5*(b-a)/k, 0.0, 1.0);
+      return mix(b, a, h) - k*h*(1.0-h);
+    }
+    float sdSphere(vec3 p, vec3 c, float r) { return length(p-c)-r; }
+
+    float scene(vec3 p) {
+      float t = uTime * 0.6;
+      float k = 1.2;
+      vec3 c1 = vec3(cos(t*0.4)*2.5, sin(t*0.3)*0.8, sin(t*0.25)*0.5);
+      vec3 c2 = vec3(cos(t*0.4+3.14)*2.5, sin(t*0.35+1.0)*0.8, cos(t*0.3)*0.5);
+      vec3 c3 = c1 + vec3(sin(t*1.5)*0.9, cos(t*1.8)*0.8, sin(t*1.2)*0.5);
+      vec3 c4 = c2 + vec3(-cos(t*1.3)*0.8, sin(t*1.6)*0.7, -cos(t*1.4)*0.4);
+      vec3 c5 = vec3(sin(t*0.55)*2.8, cos(t*0.45)*1.1, cos(t*0.35)*0.6);
+      vec3 c6 = vec3(-cos(t*0.5)*2.6, sin(t*0.6)*0.9, sin(t*0.4)*0.7);
+      float d = smin(sdSphere(p,c1,1.15+0.06*sin(t*2.0)), sdSphere(p,c2,1.0+0.06*cos(t*1.8)), k);
+      d = smin(d, sdSphere(p,c3,0.5), k*0.7);
+      d = smin(d, sdSphere(p,c4,0.45), k*0.7);
+      d = smin(d, sdSphere(p,c5,0.55), k*0.8);
+      d = smin(d, sdSphere(p,c6,0.5), k*0.8);
+      if (uMouseR > 0.001) { d = smin(d, sdSphere(p, uMouse, uMouseR), k*0.8); }
+      return d;
+    }
+    vec3 calcN(vec3 p) {
+      vec2 e = vec2(0.001, 0.0);
+      return normalize(vec3(scene(p+e.xyy)-scene(p-e.xyy), scene(p+e.yxy)-scene(p-e.yxy), scene(p+e.yyx)-scene(p-e.yyx)));
+    }
+    float calcAO(vec3 p, vec3 n) {
+      float o=0.0, s=1.0;
+      for(int i=0;i<3;i++){float h=0.02+0.15*float(i);o+=(h-scene(p+h*n))*s;s*=0.9;}
+      return clamp(1.0-3.0*o,0.0,1.0);
+    }
+    float fresnel(vec3 v, vec3 n, float pw) { return pow(1.0-max(dot(v,n),0.0), pw); }
+    mat3 cam(vec3 ro, vec3 ta) {
+      vec3 cw=normalize(ta-ro), cu=normalize(cross(cw,vec3(0,1,0))), cv=cross(cu,cw);
+      return mat3(cu,cv,cw);
+    }
+    void main() {
+      vec2 uv = (2.0*vUv*uRes - uRes) / uRes.y;
+      vec3 ro = vec3(0.0, 0.0, 5.0);
+      vec3 ta = vec3(0.0);
+      mat3 ca = cam(ro, ta);
+      vec3 rd = ca * normalize(vec3(uv, 1.8));
+      float t=0.0; vec3 p; bool hit=false;
+      for(int i=0;i<STEPS;i++){p=ro+rd*t;float d=scene(p);if(d<0.002){hit=true;break;}t+=d*0.9;if(t>15.0)break;}
+      vec3 col = vec3(0.015, 0.02, 0.045) + vec3(0.02,0.01,0.04)*(1.0-uv.y*0.5);
+      if(hit){
+        vec3 n=calcN(p), v=normalize(ro-p);
+        vec3 l1=normalize(vec3(3,4,5)-p), l2=normalize(vec3(-4,2,-3)-p);
+        float d1=max(dot(n,l1),0.0), d2=max(dot(n,l2),0.0);
+        float s1=pow(max(dot(n,normalize(l1+v)),0.0),64.0);
+        float s2=pow(max(dot(n,normalize(l2+v)),0.0),32.0);
+        float ao=calcAO(p,n), fr=fresnel(v,n,3.0);
+        vec3 bc1=vec3(0.12,0.25,0.65), bc2=vec3(0.75,0.55,0.15), bc3=vec3(0.20,0.45,0.55);
+        float cm=sin(p.x*1.2+uTime*0.4)*0.5+0.5, cm2=cos(p.y*1.8-uTime*0.25)*0.5+0.5;
+        vec3 bc=mix(bc1,bc2,cm*0.5); bc=mix(bc,bc3,cm2*0.25);
+        vec3 diff=bc*(d1*vec3(1,.95,.88)*0.8+d2*vec3(.4,.45,.8)*0.4);
+        vec3 spec=vec3(1,.95,.88)*s1*0.7+vec3(.5,.55,.9)*s2*0.3;
+        vec3 amb=bc*vec3(.06,.05,.1)*ao;
+        vec3 rim=mix(vec3(.3,.5,.9),vec3(.85,.65,.3),cm)*fr*0.5;
+        col=amb+diff+spec+rim;
+        float iri=fr*0.3;
+        vec3 ic=vec3(sin(dot(n,vec3(1,0,0))*5.0+uTime)*0.5+0.5,sin(dot(n,vec3(0,1,0))*5.0+uTime*1.2)*0.5+0.5,sin(dot(n,vec3(0,0,1))*5.0+uTime*0.8)*0.5+0.5);
+        col+=ic*iri;
+        vec3 ref=reflect(-v,n);
+        col+=vec3(.25,.35,.7)*smoothstep(-.2,1.0,ref.y)*0.12*fr;
+      }
+      col=col/(col+vec3(1.0));
+      col=pow(col,vec3(1.0/2.2));
+      col*=1.0-0.3*dot(uv*0.5,uv*0.5);
+      gl_FragColor=vec4(col,1.0);
+    }
+  `;
+
+  // ---- PASS 2: Dot matrix post-process ----
+  const dotVS = raymarchVS;
+  const dotFS = `
+    precision highp float;
+    uniform sampler2D uTex;
+    uniform vec2 uRes;
+    uniform float uTime;
+    varying vec2 vUv;
+    void main() {
+      vec2 pixelCoord = vUv * uRes;
+      float dotSize = 5.0, dotGap = 2.5;
+      float spacing = dotSize + dotGap;
+      vec2 cell = floor(pixelCoord / spacing);
+      vec2 cellCenter = (cell + 0.5) * spacing;
+      vec2 sampleUV = cellCenter / uRes;
+      vec3 cellCol = texture2D(uTex, sampleUV).rgb;
+      float lum = dot(cellCol, vec3(0.299,0.587,0.114));
+      lum *= 0.85;
+      lum = (lum - 0.5) * (1.0/0.60) + 0.5;
+      lum = clamp(lum, 0.0, 1.0);
+      vec3 bgColor = vec3(0.00784, 0.00784, 0.01176);
+      float scanline = sin(vUv.y * uRes.y * 0.8)*0.5+0.5;
+      vec2 vig = vUv*(1.0-vUv);
+      float vigMask = pow(vig.x*vig.y*16.0, 0.6);
+      if(lum < 0.03){
+        vec3 r = bgColor;
+        r *= 1.0 - 0.65*(1.0-scanline)*0.3;
+        r *= vigMask;
+        gl_FragColor = vec4(r, 1.0);
+        return;
+      }
+      float maxR = dotSize*0.5, minR = 0.4;
+      float lumCurve = pow(lum, 0.60);
+      float dotRadius = mix(minR, maxR, lumCurve);
+      vec2 d = pixelCoord - cellCenter;
+      vec2 absD = abs(d);
+      float cornerR = mix(0.8,0.2,lumCurve);
+      float sq = smoothstep(0.15,0.7,lumCurve);
+      float circD = length(d);
+      float circE = 1.0 - smoothstep(dotRadius-0.5, dotRadius+0.5, circD);
+      vec2 qd = absD - vec2(dotRadius-cornerR);
+      float rsD = length(max(qd,0.0))+min(max(qd.x,qd.y),0.0)-cornerR;
+      float sqE = 1.0 - smoothstep(-0.5,0.5,rsD);
+      float dotMask = mix(circE, sqE, sq);
+      vec3 colNorm = cellCol / (max(max(cellCol.r,cellCol.g),cellCol.b)+0.001);
+      vec3 dotColor;
+      if(lum > 0.65){ dotColor = mix(vec3(1.0), vec3(1.0)*colNorm*1.5, 0.2); dotColor *= 1.0+(lum-0.65)*1.5; }
+      else if(lum > 0.25){ float mt=(lum-0.25)/0.4; dotColor=mix(vec3(0.7),vec3(1.0),mt); dotColor=mix(dotColor,dotColor*colNorm*1.2,0.15); }
+      else { float st=lum/0.25; dotColor=mix(vec3(0.25)*0.5,vec3(0.25),st); }
+      float bloomMask = 0.0;
+      if(lum > 0.6){ float bR=dotRadius*1.5; bloomMask=(1.0-smoothstep(bR-1.0,bR+1.0,circD))*smoothstep(0.6,1.0,lum)*0.4; }
+      vec3 result = bgColor + vec3(1.0)*bloomMask;
+      result = mix(result, dotColor, dotMask);
+      float innerMask;
+      if(sq>0.5){vec2 qd2=absD-vec2(dotRadius*0.85-cornerR);float rsD2=length(max(qd2,0.0))+min(max(qd2.x,qd2.y),0.0)-cornerR;innerMask=1.0-smoothstep(-0.5,0.5,rsD2);}
+      else{innerMask=1.0-smoothstep(dotRadius*0.7-0.5,dotRadius*0.7+0.5,circD);}
+      result += vec3(1.0)*max(dotMask-innerMask,0.0)*0.12*lum;
+      result *= 1.0 - 0.65*(1.0-scanline);
+      result *= vigMask;
+      gl_FragColor = vec4(result, 1.0);
+    }
+  `;
+
+  // Build programs
+  const rmVS = compileShader(raymarchVS, gl.VERTEX_SHADER);
+  const rmFS = compileShader(raymarchFS, gl.FRAGMENT_SHADER);
+  const rmProg = createProgram(rmVS, rmFS);
+  const rmLocs = {
+    aPos: gl.getAttribLocation(rmProg, 'aPos'),
+    uTime: gl.getUniformLocation(rmProg, 'uTime'),
+    uRes: gl.getUniformLocation(rmProg, 'uRes'),
+    uMouse: gl.getUniformLocation(rmProg, 'uMouse'),
+    uMouseR: gl.getUniformLocation(rmProg, 'uMouseR'),
+  };
+
+  const dVS = compileShader(dotVS, gl.VERTEX_SHADER);
+  const dFS = compileShader(dotFS, gl.FRAGMENT_SHADER);
+  const dotProg = createProgram(dVS, dFS);
+  const dotLocs = {
+    aPos: gl.getAttribLocation(dotProg, 'aPos'),
+    uTex: gl.getUniformLocation(dotProg, 'uTex'),
+    uRes: gl.getUniformLocation(dotProg, 'uRes'),
+    uTime: gl.getUniformLocation(dotProg, 'uTime'),
+  };
+
+  // Framebuffer for pass 1
+  let fbTex, fb;
+  function createFB() {
+    if (fb) { gl.deleteFramebuffer(fb); gl.deleteTexture(fbTex); }
+    fbTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, fbTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, canvas.width, canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fbTex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  createFB();
+
+  // Mouse
+  let mouseX = 0, mouseY = 0, mouseIn = false, mouseR = 0;
+  const mouseWorld = [0, 0, 0], mouseTarget = [0, 0, 0];
+  document.addEventListener('mousemove', e => { mouseIn=true; mouseX=(e.clientX/window.innerWidth)*2-1; mouseY=-(e.clientY/window.innerHeight)*2+1; }, {passive:true});
+  document.addEventListener('mouseleave', () => { mouseIn=false; }, {passive:true});
+  document.addEventListener('touchmove', e => { mouseIn=true; const t=e.touches[0]; mouseX=(t.clientX/window.innerWidth)*2-1; mouseY=-(t.clientY/window.innerHeight)*2+1; }, {passive:true});
+  document.addEventListener('touchend', () => { mouseIn=false; }, {passive:true});
+
+  let resizeTimer;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { resize(); createFB(); }, 200); }, {passive:true});
+
+  let start = performance.now();
+  let pageVis = true;
+  document.addEventListener('visibilitychange', () => { pageVis = !document.hidden; });
+
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!pageVis) return;
+
+    const now = (performance.now() - start) / 1000;
+    const dt = 1/60;
+
+    // Mouse sphere
+    const tR = mouseIn ? 0.45 : 0.0;
+    mouseR += (tR - mouseR) * Math.min(1, 6*dt);
+    if (mouseR < 0.005 && !mouseIn) mouseR = 0;
+
+    // Project mouse to world
+    const fov = 60 * Math.PI / 180;
+    const aspect = canvas.width / canvas.height;
+    const tanHalf = Math.tan(fov/2);
+    mouseTarget[0] = mouseX * 5 * aspect * tanHalf;
+    mouseTarget[1] = mouseY * 5 * tanHalf;
+    mouseTarget[2] = 0;
+    mouseWorld[0] += (mouseTarget[0] - mouseWorld[0]) * 0.12;
+    mouseWorld[1] += (mouseTarget[1] - mouseWorld[1]) * 0.12;
+    mouseWorld[2] += (mouseTarget[2] - mouseWorld[2]) * 0.12;
+
+    // Pass 1: Raymarch to FBO
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(rmProg);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(rmLocs.aPos);
+    gl.vertexAttribPointer(rmLocs.aPos, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1f(rmLocs.uTime, now);
+    gl.uniform2f(rmLocs.uRes, canvas.width, canvas.height);
+    gl.uniform3f(rmLocs.uMouse, mouseWorld[0], mouseWorld[1], mouseWorld[2]);
+    gl.uniform1f(rmLocs.uMouseR, mouseR);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    // Pass 2: Dot matrix to screen
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(dotProg);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(dotLocs.aPos);
+    gl.vertexAttribPointer(dotLocs.aPos, 2, gl.FLOAT, false, 0, 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, fbTex);
+    gl.uniform1i(dotLocs.uTex, 0);
+    gl.uniform2f(dotLocs.uRes, canvas.width, canvas.height);
+    gl.uniform1f(dotLocs.uTime, now);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  frame();
+})();
+
+// ============ UI SCRIPTS ============
+// Hamburger
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => { hamburger.classList.toggle('open'); mobileMenu.classList.toggle('open'); });
+mobileMenu.querySelectorAll('a').forEach(l => l.addEventListener('click', () => { hamburger.classList.remove('open'); mobileMenu.classList.remove('open'); }));
+
+// Nav scroll
+const mainNav = document.querySelector('.nav');
+window.addEventListener('scroll', () => { mainNav.classList.toggle('scrolled', window.scrollY > 80); }, {passive:true});
+
+// Scroll reveal
+const revealObs = new IntersectionObserver(es => { es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }); }, {threshold:0.12, rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// Counter
+const numObs = new IntersectionObserver(es => { es.forEach(e => {
+  if(!e.isIntersecting)return; const el=e.target; const target=parseInt(el.dataset.count); const suffix=el.dataset.suffix||'';
+  const dur=2000,s=performance.now();
+  (function tick(n){const p=Math.min((n-s)/dur,1);const ea=1-Math.pow(1-p,3);const c=Math.floor(ea*target);el.textContent=(target>=1000?c.toLocaleString():c)+(p>=1?suffix:'');if(p<1)requestAnimationFrame(tick);})(s);
+  numObs.unobserve(el);
+}); }, {threshold:0.5});
+document.querySelectorAll('.number-val[data-count]').forEach(el => numObs.observe(el));
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => { a.addEventListener('click', e => { const id=a.getAttribute('href'); if(id==='#')return; const t=document.querySelector(id); if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});} }); });
+
+// Form
+const form = document.getElementById('enquiry-form');
+const success = document.getElementById('form-success');
+form.addEventListener('submit', e => { e.preventDefault(); success.style.display='block'; form.querySelectorAll('input,select,textarea').forEach(el=>el.value=''); setTimeout(()=>{success.style.display='none';},5000); });
+
+// Entrance
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  document.getElementById('bg-canvas').classList.add('visible');
+  document.querySelector('.hero-fade').classList.add('anim-in');
+  document.querySelector('.hero-fade-top').classList.add('anim-in');
+  document.querySelector('.nav-brand').classList.add('anim-in');
+  document.querySelectorAll('.nav-links a, .nav-links .nav-cta').forEach(el => el.classList.add('anim-in'));
+  document.querySelector('.nav-hamburger').classList.add('anim-in');
+  document.querySelector('.cambridge-badge').classList.add('anim-in');
+  document.querySelector('.hero-h1').classList.add('anim-in');
+  document.querySelector('.hero-sub').classList.add('anim-in');
+  document.querySelector('.hero-actions').classList.add('anim-in');
+  document.querySelectorAll('.hero-stat').forEach(el => el.classList.add('anim-in'));
+  document.querySelector('.hero-scroll').classList.add('anim-in');
+}));
+</script>
+</body>
+</html>
